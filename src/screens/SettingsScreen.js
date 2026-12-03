@@ -117,13 +117,13 @@ export default function SettingsScreen({ navigation }) {
         <Text style={common.buttonOutlineText}>Reset settings</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={common.buttonOutline} onPress={() => navigation.navigate('Explore')}>
+      <TouchableOpacity style={common.buttonOutline} onPress={() => navigation.navigate('Main', { screen: 'Explore' })}>
         <Text style={common.buttonOutlineText}>Back to Explore</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
         style={common.button}
-        onPress={() => navigation.getParent()?.replace('Login')}
+        onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Login' }] })}
       >
         <Text style={common.buttonText}>Log Out</Text>
       </TouchableOpacity>

@@ -1,12 +1,11 @@
+import { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { common, colors } from '../theme';
 
-// Placeholder student. Will come from the login (Authentication) later.
-const user = {
-  name: 'Kean Ide',
-  program: 'BSIT - 3rd Year',
-  email: 'student@adssu.edu.ph',
-};
+const SESSION_KEY = 'staynest:currentUser'; // saved by LoginScreen after sign in
+const GUEST = { name: 'Guest', email: 'Not signed in', role: 'Student' };
 
 function Row({ title, subtitle, onPress, right }) {
   return (
@@ -31,6 +30,27 @@ function Row({ title, subtitle, onPress, right }) {
 }
 
 export default function ProfileScreen({ navigation }) {
+  const [user, setUser] = useState(GUEST);
+
+  // READ: the logged-in user from AsyncStorage every time this tab opens
+  useFocusEffect(
+    useCallback(() => {
+      AsyncStorage.getItem(SESSION_KEY)
+        .then((raw) => setUser(raw ? JSON.parse(raw) : GUEST))
+        .catch((e) => console.log('Load user error:', e.message));
+    }, [])
+  );
+
+  // DELETE: clear the session, then go back to the Login screen
+  const logOut = async () => {
+    try {
+      await AsyncStorage.removeItem(SESSION_KEY);
+    } catch (e) {
+      console.log('Log out error:', e.message);
+    }
+    navigation.getParent()?.reset({ index: 0, routes: [{ name: 'Login' }] });
+  };
+
   return (
     <ScrollView style={common.screen}>
       <View style={[common.card, { backgroundColor: colors.dark }]}>
@@ -40,7 +60,7 @@ export default function ProfileScreen({ navigation }) {
 
       <View style={common.card}>
         <Text style={common.title}>{user.name}</Text>
-        <Text style={[common.text, { color: colors.primary, fontWeight: 'bold' }]}>{user.program}</Text>
+        <Text style={[common.text, { color: colors.primary, fontWeight: 'bold' }]}>{user.role} · ADSSU Housing</Text>
         <Text style={common.muted}>{user.email}</Text>
 
         <View style={{ marginTop: 12 }}>
@@ -82,7 +102,7 @@ export default function ProfileScreen({ navigation }) {
 
       <TouchableOpacity
         style={[common.buttonOutline, { borderColor: '#b91c1c' }]}
-        onPress={() => navigation.getParent()?.replace('Login')}
+        onPress={logOut}
       >
         <Text style={[common.buttonOutlineText, { color: '#b91c1c' }]}>LOG OUT</Text>
       </TouchableOpacity>
