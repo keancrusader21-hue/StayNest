@@ -20,6 +20,7 @@ export async function fetchWeather(lat = 8.1692, lon = 126.0044) {
 
     await AsyncStorage.setItem(
       CACHE_KEY,
+      
       JSON.stringify({ data: data.current, savedAt: new Date().toISOString() })
     );
     console.log('Weather saved');

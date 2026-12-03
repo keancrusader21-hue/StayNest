@@ -60,7 +60,11 @@ export default function LoginScreen({ navigation }) {
         style={inputStyle}
       />
 
-      <TouchableOpacity style={common.button} onPress={() => navigation.replace('Main')}>
+      <TouchableOpacity style={common.button} onPress={() =>
+  navigation.replace(
+    role === 'Admin' ? 'AdminMain' : role === 'Landlord' ? 'LandlordMain' : 'Main'
+  )
+}>
         <Text style={common.buttonText}>Sign In as {role}</Text>
       </TouchableOpacity>
     </View>
