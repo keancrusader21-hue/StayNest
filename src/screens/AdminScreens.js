@@ -3,6 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { houses } from '../data/houses';
+import { formatPeso } from '../data/photos';
 import { common, colors } from '../theme';
 
 const STUDENTS_KEY = 'staynest:adminStudents';
@@ -157,7 +158,7 @@ export function AdminHouses() {
         <View key={h.id} style={common.card}>
           <Text style={{ fontWeight: '700', color: colors.text }}>{h.name}</Text>
           <Text style={common.muted}>Landlord: {h.landlord}</Text>
-          <Text style={common.muted}>{h.walk} · P{h.price}/month</Text>
+          <Text style={common.muted}>{h.walk} · {formatPeso(h.price)}/month</Text>
         </View>
       ))}
     </ScrollView>
@@ -180,21 +181,21 @@ export function AdminLedger() {
       <View style={{ flexDirection: 'row' }}>
         <View style={[common.card, { flex: 1, marginRight: 4 }]}>
           <Text style={common.muted}>Gross rent</Text>
-          <Text style={common.title}>P{gross.toFixed(2)}</Text>
+          <Text style={common.title}>{formatPeso(gross)}</Text>
         </View>
         <View style={[common.card, { flex: 1, marginLeft: 4 }]}>
           <Text style={common.muted}>5% platform fee</Text>
-          <Text style={common.title}>P{fee.toFixed(2)}</Text>
+          <Text style={common.title}>{formatPeso(fee)}</Text>
         </View>
       </View>
-      <Text style={common.muted}>Landlord net payout (95%): P{(gross - fee).toFixed(2)}</Text>
+      <Text style={common.muted}>Landlord net payout (95%): {formatPeso(gross - fee)}</Text>
       {rows.map((r) => (
         <View key={r.code} style={common.card}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text style={{ fontWeight: '700', color: colors.text }}>{r.code}</Text>
             <Badge status={r.status} />
           </View>
-          <Text style={common.muted}>{r.house} · P{r.rent}</Text>
+          <Text style={common.muted}>{r.house} · {formatPeso(r.rent)}</Text>
           {next[r.status] && (
             <View style={{ flexDirection: 'row', marginTop: 8 }}>
               <Btn label={act[r.status]} onPress={() => advance(r.code)} />

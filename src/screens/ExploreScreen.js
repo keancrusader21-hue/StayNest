@@ -11,6 +11,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { houses } from '../data/houses';
+import { formatPeso } from '../data/photos';
+import HousePhoto from '../components/HousePhoto';
 import { common, colors } from '../theme';
 
 // Looks for a word in the amenities and description of a house
@@ -212,6 +214,7 @@ export default function ExploreScreen({ navigation }) {
           const full = item.slots === 0;
           return (
             <View style={common.card}>
+              <HousePhoto house={item} style={{ marginBottom: 10 }} />
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 4 }}>
                 {item.verified && <Tag text="LGU VERIFIED" bg="#d1fae5" color={colors.primary} />}
                 {item.featured && <Tag text="FEATURED" bg="#fef3c7" color="#b45309" />}
@@ -225,7 +228,7 @@ export default function ExploreScreen({ navigation }) {
               <Text style={common.muted}>{item.address}</Text>
               <Text style={[common.muted, { marginTop: 4 }]} numberOfLines={2}>{item.description}</Text>
 
-              <Text style={[common.text, { marginTop: 8, fontWeight: 'bold' }]}>₱{item.price}/month</Text>
+              <Text style={[common.text, { marginTop: 8, fontWeight: 'bold' }]}>{formatPeso(item.price)}/month</Text>
               <Text style={common.muted}>{item.distanceKm} km · {item.walk}</Text>
 
               <View

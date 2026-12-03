@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView } from 'react-native';
 import { useSaved } from '../context/SavedContext';
 import { fetchWeather, loadCachedWeather, describeWeather } from '../api/weather';
 import { common, colors } from '../theme';
+import HousePhoto from '../components/HousePhoto';
+import { formatPeso } from '../data/photos';
 
 export default function HouseDetailsScreen({ route, navigation }) {
   const { house } = route.params;
@@ -40,10 +42,11 @@ export default function HouseDetailsScreen({ route, navigation }) {
   }, [loadWeather]);
 
   return (
-    <View style={common.screen}>
+    <ScrollView style={common.screen}>
       <View style={common.card}>
+        <HousePhoto house={house} height={150} style={{ marginBottom: 10 }} />
         <Text style={common.title}>{house.name}</Text>
-        <Text style={common.text}>₱{house.price}/month</Text>
+        <Text style={common.text}>{formatPeso(house.price)}/month</Text>
         <Text style={common.text}>{house.walk} to ADSSU gate</Text>
         <Text style={common.muted}>Landlord: {house.landlord}</Text>
       </View>
@@ -77,6 +80,6 @@ export default function HouseDetailsScreen({ route, navigation }) {
       <TouchableOpacity style={common.button} onPress={() => navigation.navigate('Chat', { house })}>
         <Text style={common.buttonText}>Chat Owner</Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 }
