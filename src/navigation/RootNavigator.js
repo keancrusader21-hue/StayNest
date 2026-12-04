@@ -29,6 +29,7 @@ import {
   AdminStudents,
   AdminHouses,
   AdminLedger,
+  AdminAccount,
 } from '../screens/AdminScreens';
 import { colors } from '../theme';
 
@@ -82,6 +83,7 @@ const ADMIN_ICONS = {
   Students: 'school-outline',
   Houses: 'home-outline',
   Ledger: 'receipt-outline',
+  Account: 'person-circle-outline',
 };
 
 function AdminTabs() {
@@ -113,6 +115,7 @@ function AdminTabs() {
       <Tab.Screen name="Students" component={AdminStudents} />
       <Tab.Screen name="Houses" component={AdminHouses} />
       <Tab.Screen name="Ledger" component={AdminLedger} />
+      <Tab.Screen name="Account" component={AdminAccount} />
     </Tab.Navigator>
   );
 }

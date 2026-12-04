@@ -210,3 +210,42 @@ export function AdminLedger() {
     </ScrollView>
   );
 }
+
+// ---------- Account (the only place with Log Out) ----------
+export function AdminAccount({ navigation }) {
+  const [user, setUser] = useState(null);
+  useFocusEffect(
+    useCallback(() => {
+      AsyncStorage.getItem('staynest:currentUser')
+        .then((raw) => setUser(raw ? JSON.parse(raw) : null))
+        .catch((e) => console.log('Load admin error:', e.message));
+    }, [])
+  );
+  const logOut = async () => {
+    try {
+      await AsyncStorage.removeItem('staynest:currentUser');
+    } catch (e) {
+      console.log('Log out error:', e.message);
+    }
+    navigation.getParent()?.reset({ index: 0, routes: [{ name: 'Login' }] });
+  };
+  return (
+    <ScrollView style={common.screen} contentContainerStyle={{ padding: 16 }}>
+      <Text style={common.title}>Account</Text>
+      <View style={common.card}>
+        <Text style={common.cardTitle}>{user ? user.name : 'Administrator'}</Text>
+        <Text style={common.muted}>{user ? user.email : 'Not signed in'}</Text>
+        <View style={{ alignSelf: 'flex-start', marginTop: 8 }}>
+          <Badge status="approved" />
+        </View>
+        <Text style={[common.muted, { marginTop: 8 }]}>ADSSU and Bunawan LGU - Admin Console</Text>
+      </View>
+      <TouchableOpacity
+        onPress={logOut}
+        style={{ paddingVertical: 12, borderRadius: 10, alignItems: 'center', borderWidth: 1, borderColor: '#b91c1c' }}
+      >
+        <Text style={{ color: '#b91c1c', fontWeight: '700' }}>LOG OUT</Text>
+      </TouchableOpacity>
+    </ScrollView>
+  );
+}
