@@ -31,7 +31,7 @@ import {
   AdminLedger,
   AdminAccount,
 } from '../screens/AdminScreens';
-import { colors } from '../theme';
+import { colors, tabBarStyle } from '../theme';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -60,7 +60,7 @@ function LandlordTabs() {
       screenOptions={({ route }) => ({
         headerStyle: { backgroundColor: colors.dark },
         headerTintColor: '#fff',
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.primary, tabBarStyle,
         tabBarLabelStyle: { fontSize: 11 },
         tabBarIcon: ({ color, size }) => (
           <Ionicons name={LANDLORD_ICONS[route.name]} size={size} color={color} />
@@ -92,7 +92,7 @@ function AdminTabs() {
       screenOptions={({ route, navigation }) => ({
         headerStyle: { backgroundColor: colors.dark },
         headerTintColor: '#fff',
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.primary, tabBarStyle,
         tabBarLabelStyle: { fontSize: 11 },
         tabBarIcon: ({ color, size }) => (
           <Ionicons name={ADMIN_ICONS[route.name]} size={size} color={color} />
@@ -126,7 +126,7 @@ function MainTabs() {
       screenOptions={({ route }) => ({
         headerStyle: { backgroundColor: colors.dark },
         headerTintColor: '#fff',
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.primary, tabBarStyle,
         tabBarLabelStyle: { fontSize: 11 },
         tabBarIcon: ({ color, size }) => (
           <Ionicons name={ICONS[route.name]} size={size} color={color} />
