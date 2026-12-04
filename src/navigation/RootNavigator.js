@@ -13,6 +13,9 @@ import LoginScreen from '../screens/LoginScreen';
 import HouseDetailsScreen from '../screens/HouseDetailsScreen';
 import ChatScreen from '../screens/ChatScreen';
 import LandlordRoomsScreen from '../screens/LandlordRoomsScreen';
+import ReserveScreen from '../screens/ReserveScreen';
+
+
 import {
   LandlordOverview,
   LandlordBookings,
@@ -152,6 +155,7 @@ export default function RootNavigator() {
         <Stack.Screen name="LandlordMain" component={LandlordTabs} options={{ headerShown: false }} />
         <Stack.Screen name="AdminMain" component={AdminTabs} options={{ headerShown: false }} />
         <Stack.Screen name="HouseDetails" component={HouseDetailsScreen} options={{ title: 'House Details' }} />
+        <Stack.Screen name="Reserve" component={ReserveScreen} options={{ title: 'Reserve a Room' }} />
         <Stack.Screen name="Chat" component={ChatScreen} options={{ title: 'Chat Owner' }} />
         <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings' }} />
       </Stack.Navigator>

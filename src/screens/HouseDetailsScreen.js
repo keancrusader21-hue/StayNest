@@ -77,6 +77,10 @@ export default function HouseDetailsScreen({ route, navigation }) {
         <Text style={common.buttonOutlineText}>{isSaved ? 'Remove from Saved' : 'Save'}</Text>
       </TouchableOpacity>
 
+<TouchableOpacity style={common.button} onPress={() => navigation.navigate('Reserve', { house })}>
+  <Text style={common.buttonText}>Reserve a Room</Text>
+</TouchableOpacity>
+
       <TouchableOpacity style={common.button} onPress={() => navigation.navigate('Chat', { house })}>
         <Text style={common.buttonText}>Chat Owner</Text>
       </TouchableOpacity>

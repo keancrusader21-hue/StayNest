@@ -4,6 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loadRooms, resetRooms } from '../data/rooms';
 import { houses } from '../data/houses';
+import { loadBookings, saveBookings, BOOKINGS_KEY } from '../data/bookings';
 import { common, colors } from '../theme';
 
 const PERMITS_KEY = 'staynest:landlordPermits';
@@ -114,19 +115,37 @@ export function LandlordOverview() {
 
 // ---------- Bookings ----------
 export function LandlordBookings() {
-  const [items, setItems] = useState([
-    { id: 'b1', student: 'Student Applicant 1', room: 'Room 202 - Two-Person Deluxe Bedspace', moveIn: '2026-12-15', status: 'Pending' },
-    { id: 'b2', student: 'Student Applicant 2', room: 'Room 203 - Master Study Suite', moveIn: '2027-01-05', status: 'Pending' },
-  ]);
-  const set = (id, status) => setItems((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));
+  const [items, setItems] = useState([]);
+
+  // READ: reservations sent by students (shared storage)
+  useFocusEffect(
+    useCallback(() => {
+      loadBookings().then(setItems);
+    }, [])
+  );
+
+  // UPDATE: approve or decline, then save
+  const set = (id, status) => {
+    const next = items.map((b) => (b.id === id ? { ...b, status } : b));
+    setItems(next);
+    saveBookings(next);
+  };
 
   return (
     <ScrollView style={common.screen}>
       <Text style={common.title}>Incoming Reservations</Text>
-      <Text style={[common.muted, { marginBottom: 8 }]}>Demo data. Approve or decline a student's request.</Text>
+      <Text style={[common.muted, { marginBottom: 8 }]}>
+        Requests sent by students. Approve or decline.
+      </Text>
+      {items.length === 0 && (
+        <View style={common.card}>
+          <Text style={common.muted}>No reservations yet. When a student reserves a room, it appears here.</Text>
+        </View>
+      )}
       {items.map((b) => (
         <View key={b.id} style={common.card}>
-          <Text style={common.cardTitle}>{b.student}</Text>
+          <Text style={common.cardTitle}>{b.studentName}</Text>
+          <Text style={common.muted}>{b.houseName}</Text>
           <Text style={common.muted}>{b.room}</Text>
           <Text style={common.muted}>Move-in: {b.moveIn}</Text>
           <Text style={{ marginTop: 6, fontWeight: 'bold', color: b.status === 'Approved' ? colors.primary : b.status === 'Declined' ? '#b91c1c' : '#b45309' }}>
@@ -210,7 +229,7 @@ export function LandlordEarnings() {
 // ---------- Settings ----------
 export function LandlordSettings({ navigation }) {
   const reset = () =>
-    Alert.alert('Reset demo data', 'Rooms and permits will go back to the demo values.', [
+    Alert.alert('Reset demo data', 'Rooms, permits and reservations will go back to the demo values.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Reset',
@@ -218,6 +237,7 @@ export function LandlordSettings({ navigation }) {
         onPress: async () => {
           await resetRooms();
           await AsyncStorage.removeItem(PERMITS_KEY).catch(() => {});
+          await AsyncStorage.removeItem(BOOKINGS_KEY).catch(() => {});
           Alert.alert('Done', 'Demo data restored.');
         },
       },

@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { houses } from '../data/houses';
+import { loadBookings, loadSessionUser } from '../data/bookings';
 import { common, colors } from '../theme';
 
 const FEEDBACK_KEY = 'staynest:feedback';
@@ -25,6 +27,40 @@ const tenancy = {
 };
 
 const user = { name: 'Kean Ide' };
+
+// Reservations the logged-in student sent (status is changed by the landlord)
+function MyReservations({ navigation }) {
+  const [mine, setMine] = useState([]);
+  useFocusEffect(
+    useCallback(() => {
+      (async () => {
+        const user = await loadSessionUser();
+        const all = await loadBookings();
+        setMine(all.filter((b) => (user ? b.studentEmail === user.email : b.studentEmail === 'guest')));
+      })();
+    }, [])
+  );
+  const color = (st) => (st === 'Approved' ? colors.primary : st === 'Declined' ? '#b91c1c' : '#b45309');
+  return (
+    <View style={common.card}>
+      <Text style={common.cardTitle}>My Reservations ({mine.length})</Text>
+      {mine.length === 0 ? (
+        <Text style={common.muted}>No reservations yet. Open a house in Explore and tap Reserve a Room.</Text>
+      ) : (
+        mine.map((b) => (
+          <View key={b.id} style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.border }}>
+            <Text style={{ fontWeight: '700', color: colors.text }}>{b.houseName}</Text>
+            <Text style={common.muted}>{b.room} · Move-in {b.moveIn}</Text>
+            <Text style={{ fontWeight: 'bold', color: color(b.status) }}>{b.status.toUpperCase()}</Text>
+          </View>
+        ))
+      )}
+      <TouchableOpacity style={[common.buttonOutline, { marginTop: 10 }]} onPress={() => navigation.navigate('Explore')}>
+        <Text style={common.buttonOutlineText}>Find a house to reserve</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
 
 export default function MyBHScreen({ navigation }) {
   const house = houses.find((h) => h.id === tenancy.houseId);
@@ -120,6 +156,8 @@ export default function MyBHScreen({ navigation }) {
       <Text style={[common.muted, { marginBottom: 10 }]}>
         Your ADSSU boarding house details, monthly rent payments, move-in pass, and advisories
       </Text>
+
+      <MyReservations navigation={navigation} />
 
       <View style={common.card}>
         <Text style={common.cardTitle}>{house.name}</Text>
